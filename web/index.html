@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="theme-light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-  <title>YODO Messenger — мессенджер для Android с офлайн-чатом</title>
+  <title>YODO Messenger — веб-версия</title>
   <meta name="description" content="YODO — бесплатный мессенджер для Android: личные и групповые чаты, каналы, голосовые сообщения и офлайн-обмен без интернета. Официальный сайт и APK.">
   <meta name="keywords" content="YODO, YODO Messenger, мессенджер, мессенджер для Android, чаты, каналы, офлайн-мессенджер, APK">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yodomessenger.web.app/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#eef2f6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191d2d" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YODO Messenger">
   <meta property="og:locale" content="ru_RU">
@@ -21,6 +21,10 @@
   <meta name="twitter:title" content="YODO Messenger — мессенджер для Android">
   <meta name="twitter:description" content="Бесплатный мессенджер для Android: чаты, группы, каналы, голосовые сообщения и офлайн-обмен без интернета.">
   <script>
+    try {
+      const mode = localStorage.getItem("yodo-theme");
+      document.documentElement.classList.toggle("theme-light", mode ? mode === "light" : !matchMedia("(prefers-color-scheme: dark)").matches);
+    } catch {}
     // Применяем сохранённый акцент до отрисовки, чтобы не мигала синяя тема.
     try { if ((localStorage.getItem("yodo-accent") || "blue") === "green") document.documentElement.classList.add("accent-green"); } catch (e) { /* приватный режим */ }
   </script>
@@ -53,6 +57,8 @@
   }
   </script>
   <link rel="stylesheet" href="boards.css">
+  <link rel="stylesheet" href="interface.css">
+  <script defer src="welcome.js"></script>
 </head>
 <body>
   <noscript>
@@ -62,42 +68,102 @@
     <p>Эта страница — вход в аккаунт YODO и требует включённого JavaScript. Скачать APK:
     <a href="https://github.com/artemmetra2022/YODOMessenger/releases/latest">GitHub Releases</a>.</p>
   </noscript>
-  <!-- ЭКРАН: Логин -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="ui-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="ui-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="ui-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="ui-sun" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></symbol>
+    <symbol id="ui-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+    <symbol id="ui-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM9 12l2 2 4-4"/></symbol>
+    <symbol id="ui-mail" viewBox="0 0 24 24"><path d="M5 4.5h14q3 0 3 3v9q0 3-3 3H5q-3 0-3-3v-9q0-3 3-3ZM3 6l9 7 9-7"/></symbol>
+    <symbol id="ui-lock" viewBox="0 0 24 24"><path d="M8 10V7a4 4 0 1 1 8 0v3M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2Zm6 4v3"/></symbol>
+    <symbol id="ui-eye" viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12 12 28 2 12ZM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0"/></symbol>
+    <symbol id="ui-qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4m-7-2v2h2m5-7h.01"/></symbol>
+    <symbol id="ui-phone" viewBox="0 0 24 24"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2Zm4 16h2"/></symbol>
+    <symbol id="ui-paperclip" viewBox="0 0 24 24"><path d="M20 11 11 20a5.7 5.7 0 1 1-8-8L13 2a4 4 0 0 1 5.6 5.6L9 17.2a2 2 0 0 1-2.8-2.8L15 5.6"/></symbol>
+    <symbol id="ui-mic" viewBox="0 0 24 24"><path d="M9 5a3 3 0 1 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 1 0 14 0v-1M12 19v3"/></symbol>
+    <symbol id="ui-send" viewBox="0 0 24 24"><path d="M21 3 3 10l8 3 3 8ZM11 13 21 3"/></symbol>
+    <symbol id="ui-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="ui-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="ui-board" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM12 17v4M8 21h8M7 12l3-4 4 5 3-3"/></symbol>
+    <symbol id="ui-chat" viewBox="0 0 24 24"><path d="M4 17a9 9 0 1 1 4 3l-5 1ZM8 10h8m-8 4h5"/></symbol>
+    <symbol id="ui-person" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 1 8 0 4 4 0 1 1-8 0M4 21q0-6 8-6t8 6"/></symbol>
+    <symbol id="ui-group" viewBox="0 0 24 24"><path d="M5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0M2 20q0-5 6.5-5t6.5 5M16 5a3.5 3.5 0 0 1 0 7m1 3q5 1 5 5"/></symbol>
+    <symbol id="ui-channel" viewBox="0 0 24 24"><path d="M3 9h6l11-5v16L9 15H3ZM9 9v6m-4 0 2 6h3l-1-6"/></symbol>
+    <symbol id="ui-keys" viewBox="0 0 24 24"><path d="M2 5h20v14H2ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/></symbol>
+    <symbol id="ui-settings" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></symbol>
+    <symbol id="ui-exit" viewBox="0 0 24 24"><path d="M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="ui-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0q0 5 3 8H3q3-3 3-8Zm4 11q2 3 4 0"/></symbol>
+    <symbol id="ui-wand" viewBox="0 0 24 24"><path d="M3 18 15 6l3 3L6 21Zm7-7 3 3M5 3v4M3 5h4m12 9v6m-3-3h6"/></symbol>
+    <symbol id="ui-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="ui-logo" viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 1-5.3 20.64L1 23l1.53-5.62A11 11 0 0 1 12 1ZM6 7l4.6 6.6V18h2.8v-4.4L18 7h-3.3L12 11.2 9.3 7Z"/></symbol>
+    <symbol id="ui-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 5 8 0M9 9h.1m5.9 0h.1"/></symbol>
+    <symbol id="ui-reply" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7v-4q7 0 11 5-1-11-11-11Z"/></symbol>
+    <symbol id="ui-forward" viewBox="0 0 24 24"><path d="M14 5l7 7-7 7v-4q-7 0-11 5Q4 9 14 9Z"/></symbol>
+    <symbol id="ui-muted" viewBox="0 0 24 24"><path d="M6 9q0 5-3 8h14M9 4a6 6 0 0 1 9 5q0 2 1 4M10 20q2 3 4 0M3 3l18 18"/></symbol>
+  </defs></svg>
+  <div class="welcome">
+    <aside class="panorama" aria-label="Возможности YODO">
+      <div class="sky"></div>
+      <div class="flight"></div>
+      <div class="wordmark"><svg class="ui-icon i-logo" aria-hidden="true"><use href="#ui-logo"/></svg>YODO</div>
+      <section class="story" aria-live="polite">
+        <h2>Ближе, чем кажется</h2>
+        <p>Обменивайтесь сообщениями, фото и голосовыми с теми, кто вам дорог.</p>
+      </section>
+      <div class="story-controls">
+        <div class="story-dots">
+          <button aria-label="Общение" aria-pressed="true"></button>
+          <button aria-label="Совместные доски" aria-pressed="false"></button>
+          <button aria-label="Общение поблизости" aria-pressed="false"></button>
+        </div>
+        <button id="story-prev" aria-label="Назад"><svg class="ui-icon i-back" aria-hidden="true"><use href="#ui-back"/></svg></button>
+        <button id="story-next" aria-label="Далее"><svg class="ui-icon i-arrow" aria-hidden="true"><use href="#ui-arrow"/></svg></button>
+      </div>
+    </aside>
+    <div class="auth-pane">
+    <header class="welcome-bar">
+      <a href="messenger/#download"><svg class="ui-icon i-download" aria-hidden="true"><use href="#ui-download"/></svg>Скачать для Android</a>
+      <button id="welcome-theme" aria-label="Сменить тему" title="Сменить тему"><svg class="ui-icon i-moon" aria-hidden="true"><use href="#ui-moon"/></svg><svg class="ui-icon i-sun" aria-hidden="true"><use href="#ui-sun"/></svg></button>
+    </header>
+    <!-- ЭКРАН: Логин -->
   <div id="screen-login" class="screen active">
     <div id="login-ticker" class="login-ticker hidden">
       <div class="login-ticker-track"></div>
-      <button type="button" class="login-ticker-close" id="btn-close-login-ticker" aria-label="Скрыть объявление">✕</button>
+      <button type="button" class="login-ticker-close" id="btn-close-login-ticker" aria-label="Скрыть объявление"><svg class="ui-icon i-close" aria-hidden="true"><use href="#ui-close"/></svg></button>
     </div>
     <div class="auth-card">
-      <h1 class="auth-logo">YODO</h1>
-      <div class="auth-subtitle">Мессенджер</div>
-      <a class="auth-presentation-link" href="messenger/">О мессенджере и скачивание APK <span aria-hidden="true">↗</span></a>
+      <h1>С возвращением!</h1>
+      <p class="auth-intro">Войдите в свой аккаунт YODO</p>
       <form id="form-login">
-        <input type="text" id="login-identifier" placeholder="Email или @username" autocomplete="username">
-        <div class="password-field">
-          <input type="password" id="login-password" placeholder="Пароль" autocomplete="current-password">
-          <button type="button" class="password-toggle-btn" id="btn-toggle-login-password" title="Показать пароль">👁</button>
+        <label for="login-identifier">Почта или имя пользователя</label>
+        <div class="input-wrap">
+          <svg class="ui-icon i-mail" aria-hidden="true"><use href="#ui-mail"/></svg>
+          <input type="text" id="login-identifier" placeholder="Email или @username" autocomplete="username" required>
         </div>
         <div class="auth-forgot-row">
+          <label for="login-password">Пароль</label>
           <button type="button" class="btn-link btn-link-inline" id="link-forgot-password">Забыли пароль?</button>
         </div>
-        <button type="submit" class="btn-primary">Войти</button>
+        <div class="input-wrap password-field">
+          <svg class="ui-icon i-lock" aria-hidden="true"><use href="#ui-lock"/></svg>
+          <input type="password" id="login-password" placeholder="Введите пароль" autocomplete="current-password" required>
+          <button type="button" class="password-toggle-btn" id="btn-toggle-login-password" title="Показать пароль"><svg class="ui-icon i-eye" aria-hidden="true"><use href="#ui-eye"/></svg></button>
+        </div>
+        <button type="submit" class="btn-primary">Войти <svg class="ui-icon i-arrow" aria-hidden="true"><use href="#ui-arrow"/></svg></button>
       </form>
-      <div class="auth-error" id="login-error"></div>
-
-      <div class="auth-divider"><span>или</span></div>
-
-      <button type="button" class="auth-provider-btn" id="btn-login-google">
-        <span class="auth-provider-icon auth-provider-icon-google">G</span>
-        Войти через Google
-      </button>
-      <button type="button" class="auth-provider-btn" id="btn-login-phone">
-        <span class="auth-provider-icon">📱</span>
-        Войти по номеру телефона
-      </button>
-
-      <button type="button" id="btn-show-qr-login" class="btn-link">Войти по QR-коду</button>
-      <a href="admin.html" class="btn-link auth-admin-link">🛡️ Вход для администраторов</a>
+      <div class="auth-error" id="login-error" role="alert"></div>
+      <div class="auth-divider"><span>или войдите через</span></div>
+      <div class="providers">
+        <button type="button" class="auth-provider-btn" id="btn-login-google"><svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/>
+          <path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/>
+          <path fill="#fbbc05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9Z"/>
+          <path fill="#ea4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.57 10.57 0 0 0 12 1 11 11 0 0 0 2.18 7.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/>
+        </svg>Google</button>
+        <button type="button" class="auth-provider-btn" id="btn-show-qr-login"><svg class="ui-icon i-qr" aria-hidden="true"><use href="#ui-qr"/></svg>QR-код</button>
+        <button type="button" class="auth-provider-btn" id="btn-login-phone" title="Вход по телефону в разработке"><svg class="ui-icon i-phone" aria-hidden="true"><use href="#ui-phone"/></svg>Телефон<small>Скоро</small></button>
+      </div>
       <div class="auth-switch">Нет аккаунта? <a href="#" id="link-to-register">Зарегистрироваться</a></div>
     </div>
   </div>
@@ -114,12 +180,11 @@
   <!-- ЭКРАН: Забыли пароль -->
   <div id="screen-forgot-password" class="screen">
     <div class="auth-card">
-      <div class="auth-logo">YODO</div>
       <div class="auth-subtitle">Восстановление пароля</div>
       <div id="forgot-password-form-wrap">
-        <p class="verify-text">Введите email или username, привязанный к аккаунту — мы отправим письмо со ссылкой для сброса пароля.</p>
+        <p class="verify-text">Укажите почту или имя пользователя. Мы отправим ссылку для сброса пароля на почту вашего аккаунта.</p>
         <form id="form-forgot-password">
-          <input type="text" id="forgot-identifier" placeholder="Email или @username" autocomplete="username">
+          <input type="text" id="forgot-identifier" aria-label="Почта или имя пользователя" placeholder="Email или @username" autocomplete="username">
           <button type="submit" class="btn-primary">Отправить письмо</button>
         </form>
         <div class="auth-error" id="forgot-password-error"></div>
@@ -135,7 +200,6 @@
   <!-- ЭКРАН: Вход по QR-коду -->
   <div id="screen-qr-login" class="screen">
     <div class="auth-card">
-      <div class="auth-logo">YODO</div>
       <div class="auth-subtitle">Вход по QR-коду</div>
       <p class="verify-text">
         Откройте приложение YODO на телефоне → «Настройки» → «Центр безопасности» →
@@ -150,16 +214,15 @@
   <!-- ЭКРАН: Регистрация -->
   <div id="screen-register" class="screen">
     <div class="auth-card">
-      <div class="auth-logo">YODO</div>
       <div class="auth-subtitle">Регистрация</div>
       <form id="form-register">
-        <input type="text" id="reg-username" placeholder="Username (латиница, 3-20 символов)" autocomplete="off">
-        <input type="text" id="reg-displayname" placeholder="Отображаемое имя" autocomplete="off">
-        <input type="email" id="reg-email" placeholder="Email" autocomplete="email">
+        <input type="text" id="reg-username" aria-label="Имя пользователя" placeholder="Имя пользователя (латиница, 3–20)" autocomplete="off">
+        <input type="text" id="reg-displayname" aria-label="Отображаемое имя" placeholder="Отображаемое имя" autocomplete="off">
+        <input type="email" id="reg-email" aria-label="Почта" placeholder="Email" autocomplete="email">
         <div class="password-field">
-          <input type="password" id="reg-password" placeholder="Пароль" autocomplete="new-password">
-          <button type="button" class="password-generate-btn" id="btn-generate-password" title="Сгенерировать надёжный пароль">✨</button>
-          <button type="button" class="password-toggle-btn" id="btn-toggle-reg-password" title="Показать пароль">👁</button>
+          <input type="password" id="reg-password" aria-label="Пароль" placeholder="Пароль" autocomplete="new-password">
+          <button type="button" class="password-generate-btn" id="btn-generate-password" title="Сгенерировать надёжный пароль"><svg class="ui-icon i-wand" aria-hidden="true"><use href="#ui-wand"/></svg></button>
+          <button type="button" class="password-toggle-btn" id="btn-toggle-reg-password" title="Показать пароль"><svg class="ui-icon i-eye" aria-hidden="true"><use href="#ui-eye"/></svg></button>
         </div>
 
         <div id="password-strength-wrap" class="password-strength-wrap hidden">
@@ -185,7 +248,12 @@
       <div class="auth-divider"><span>или</span></div>
 
       <button type="button" class="auth-provider-btn" id="btn-register-google">
-        <span class="auth-provider-icon auth-provider-icon-google">G</span>
+        <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/>
+          <path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/>
+          <path fill="#fbbc05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9Z"/>
+          <path fill="#ea4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.57 10.57 0 0 0 12 1 11 11 0 0 0 2.18 7.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/>
+        </svg>
         Регистрация через Google
       </button>
 
@@ -196,7 +264,6 @@
   <!-- ЭКРАН: Подтверждение email -->
   <div id="screen-verify" class="screen">
     <div class="auth-card">
-      <div class="auth-logo">✉️</div>
       <div class="auth-subtitle">Подтвердите email</div>
       <p class="verify-text">Мы отправили письмо со ссылкой подтверждения на <b id="verify-email"></b>. Откройте её, затем вернитесь сюда.</p>
       <button id="btn-check-verified" class="btn-primary">Я подтвердил — проверить</button>
@@ -209,10 +276,16 @@
   <!-- ЭКРАН: Подтверждение заблокирован -->
   <div id="screen-blocked" class="screen">
     <div class="auth-card">
-      <div class="auth-logo">🚫</div>
       <div class="auth-subtitle">Аккаунт заблокирован</div>
       <p class="verify-text" id="blocked-reason"></p>
       <button id="btn-logout-from-blocked" class="btn-primary">Выйти</button>
+    </div>
+  </div>
+
+    <footer class="welcome-footer">
+      <a href="messenger/">О мессенджере</a>
+      <a href="admin.html"><svg class="ui-icon i-shield" aria-hidden="true"><use href="#ui-shield"/></svg>Вход для администраторов</a>
+    </footer>
     </div>
   </div>
 
@@ -225,31 +298,30 @@
     <aside id="sidebar">
       <header id="sidebar-header">
         <div class="sidebar-brand" aria-label="YODO Messenger">
-          <span class="sidebar-brand-mark" aria-hidden="true">Y</span>
+          <svg class="ui-icon i-logo" aria-hidden="true"><use href="#ui-logo"/></svg>
           <span class="sidebar-brand-copy">
             <span class="sidebar-brand-name">YODO</span>
-            <span class="sidebar-brand-subtitle">Messenger</span>
           </span>
         </div>
 
         <div class="sidebar-header-actions">
           <button id="btn-support-inbox" class="sidebar-icon-btn hidden" type="button"
-                  title="Обращения в поддержку" aria-label="Обращения в поддержку">🔔</button>
+                  title="Обращения в поддержку" aria-label="Обращения в поддержку"><svg class="ui-icon i-bell" aria-hidden="true"><use href="#ui-bell"/></svg></button>
 
           <!-- Создание: компактная акцентная кнопка и вертикальное меню с подписями. -->
           <div id="new-actions" class="sidebar-menu-anchor">
             <button id="btn-new-toggle" class="sidebar-create-btn" type="button" title="Создать"
                     aria-label="Открыть меню создания" aria-haspopup="menu"
-                    aria-expanded="false" aria-controls="new-actions-menu"><span class="sidebar-create-glyph" aria-hidden="true">＋</span></button>
+                    aria-expanded="false" aria-controls="new-actions-menu"><span class="sidebar-create-glyph" aria-hidden="true"><svg class="ui-icon i-plus" aria-hidden="true"><use href="#ui-plus"/></svg></span></button>
             <div id="new-actions-menu" class="sidebar-popover" role="menu" aria-label="Создать">
               <button id="btn-new-chat" class="sidebar-menu-item new-action" type="button" role="menuitem">
-                <span class="sidebar-menu-icon" aria-hidden="true">💬</span><span>Чат</span>
+                <span class="sidebar-menu-icon" aria-hidden="true"><svg class="ui-icon i-chat" aria-hidden="true"><use href="#ui-chat"/></svg></span><span>Чат</span>
               </button>
               <button id="btn-new-group" class="sidebar-menu-item new-action" type="button" role="menuitem">
-                <span class="sidebar-menu-icon" aria-hidden="true">👥</span><span>Группа</span>
+                <span class="sidebar-menu-icon" aria-hidden="true"><svg class="ui-icon i-group" aria-hidden="true"><use href="#ui-group"/></svg></span><span>Группа</span>
               </button>
               <button id="btn-new-channel" class="sidebar-menu-item new-action" type="button" role="menuitem">
-                <span class="sidebar-menu-icon" aria-hidden="true">📢</span><span>Канал</span>
+                <span class="sidebar-menu-icon" aria-hidden="true"><svg class="ui-icon i-channel" aria-hidden="true"><use href="#ui-channel"/></svg></span><span>Канал</span>
               </button>
             </div>
           </div>
@@ -258,21 +330,21 @@
           <div id="sidebar-actions" class="sidebar-menu-anchor">
             <button id="btn-sidebar-menu" class="sidebar-icon-btn" type="button" title="Меню"
                     aria-label="Открыть меню" aria-haspopup="menu"
-                    aria-expanded="false" aria-controls="sidebar-more-menu">•••</button>
+                    aria-expanded="false" aria-controls="sidebar-more-menu"><svg class="ui-icon i-more" aria-hidden="true"><use href="#ui-more"/></svg></button>
             <div id="sidebar-more-menu" class="sidebar-popover" role="menu" aria-label="Меню приложения">
               <div class="sidebar-popover-title">YODO</div>
               <button id="btn-boards" class="sidebar-menu-item" type="button" role="menuitem">
-                <span class="sidebar-menu-icon" aria-hidden="true">🎨</span><span>Мои доски</span>
+                <span class="sidebar-menu-icon" aria-hidden="true"><svg class="ui-icon i-board" aria-hidden="true"><use href="#ui-board"/></svg></span><span>Мои доски</span>
               </button>
               <button id="btn-shortcuts" class="sidebar-menu-item" type="button" role="menuitem">
-                <span class="sidebar-menu-icon" aria-hidden="true">⌨️</span><span>Горячие клавиши</span><kbd>F1</kbd>
+                <span class="sidebar-menu-icon" aria-hidden="true"><svg class="ui-icon i-keys" aria-hidden="true"><use href="#ui-keys"/></svg></span><span>Горячие клавиши</span><kbd>F1</kbd>
               </button>
               <button id="btn-open-settings" class="sidebar-menu-item" type="button" role="menuitem">
-                <span class="sidebar-menu-icon" aria-hidden="true">⚙️</span><span>Настройки</span>
+                <span class="sidebar-menu-icon" aria-hidden="true"><svg class="ui-icon i-settings" aria-hidden="true"><use href="#ui-settings"/></svg></span><span>Настройки</span>
               </button>
               <div class="sidebar-menu-separator" role="separator"></div>
               <button id="btn-logout" class="sidebar-menu-item sidebar-menu-danger" type="button" role="menuitem">
-                <span class="sidebar-menu-icon" aria-hidden="true">↪</span><span>Выйти</span>
+                <span class="sidebar-menu-icon" aria-hidden="true"><svg class="ui-icon i-exit" aria-hidden="true"><use href="#ui-exit"/></svg></span><span>Выйти</span>
               </button>
             </div>
           </div>
@@ -284,25 +356,31 @@
           <circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path>
         </svg>
         <input type="text" id="chat-search" placeholder="Поиск по чатам" autocomplete="off" aria-label="Поиск по чатам">
-        <button type="button" id="chat-search-clear" class="hidden" title="Очистить" aria-label="Очистить поиск">✕</button>
+        <button type="button" id="chat-search-clear" class="hidden" title="Очистить" aria-label="Очистить поиск"><svg class="ui-icon i-close" aria-hidden="true"><use href="#ui-close"/></svg></button>
       </div>
       <div id="chat-list"></div>
+      <nav class="quick-nav" aria-label="Быстрый доступ">
+        <button data-open="btn-boards"><svg class="ui-icon i-board" aria-hidden="true"><use href="#ui-board"/></svg>Мои доски</button>
+        <button data-open="btn-open-settings"><svg class="ui-icon i-settings" aria-hidden="true"><use href="#ui-settings"/></svg>Настройки</button>
+      </nav>
     </aside>
     <main id="chat-area">
       <div id="chat-empty">
-        <div class="empty-icon">💬</div>
-        <div>Выберите чат или создайте новый</div>
+        <div class="empty-sky"></div>
+        <h2>Ваши сообщения</h2>
+        <p>Выберите беседу в списке или начните новую</p>
+        <button class="btn-primary" id="start-conversation"><svg class="ui-icon i-plus" aria-hidden="true"><use href="#ui-plus"/></svg>Новый чат</button>
       </div>
       <div id="chat-active" class="hidden">
         <header id="chat-header">
-          <button id="btn-back" class="icon-btn mobile-only">←</button>
+          <button id="btn-back" class="icon-btn mobile-only" aria-label="Назад к чатам"><svg class="ui-icon i-back" aria-hidden="true"><use href="#ui-back"/></svg></button>
           <div class="chat-avatar" id="chat-header-avatar">?</div>
           <div id="chat-header-info">
             <div id="chat-title"></div>
             <div id="chat-subtitle"></div>
           </div>
-          <button type="button" id="btn-chat-notifications" class="icon-btn web-chat-notification" title="Уведомления чата">Звук</button>
-          <button type="button" id="btn-shared-board" class="icon-btn hidden" title="Общая доска чата" aria-label="Открыть или создать общую доску">Доска</button>
+          <button type="button" id="btn-chat-notifications" class="icon-btn web-chat-notification" title="Уведомления чата"><svg class="ui-icon" aria-hidden="true"><use href="#ui-bell"/></svg><span>Звук</span></button>
+          <button type="button" id="btn-shared-board" class="icon-btn hidden" title="Общая доска чата" aria-label="Открыть или создать общую доску"><svg class="ui-icon i-board" aria-hidden="true"><use href="#ui-board"/></svg><span>Доска</span></button>
         </header>
         <button type="button" id="shared-board-preview" class="hidden" title="Открыть общую доску"><canvas id="shared-board-thumb" width="240" height="180" aria-hidden="true"></canvas><span id="shared-board-label">Общая доска чата</span></button>
         <div id="private-web-notice" class="hidden">Текст шифруется для телефонов обоих участников. Веб не читает защищённую историю; отправленный здесь текст виден до перезагрузки. <button type="button" id="btn-web-keys" class="btn-secondary">Ключи</button></div>
@@ -314,7 +392,7 @@
             <div id="reply-preview-name"></div>
             <div id="reply-preview-text"></div>
           </div>
-          <button type="button" id="btn-cancel-reply" class="icon-btn">✕</button>
+          <button type="button" id="btn-cancel-reply" aria-label="Отменить ответ" class="icon-btn"><svg class="ui-icon i-close" aria-hidden="true"><use href="#ui-close"/></svg></button>
         </div>
         <!-- FAQ-бот поддержки: кнопочная панель вместо поля ввода (как в Android-приложении).
              Наполняется и показывается кодом в конце app.js (класс faq-open на #chat-active). -->
@@ -324,11 +402,11 @@
              визуально «пропавшего» поля ввода. -->
         <div id="composer-readonly" class="hidden" role="status">🔒 В этом чате доступен только просмотр</div>
         <form id="form-send">
-          <button type="button" id="btn-attach" class="icon-btn" title="Прикрепить файл">📎</button>
+          <button type="button" id="btn-attach" class="icon-btn" title="Прикрепить файл"><svg class="ui-icon i-paperclip" aria-hidden="true"><use href="#ui-paperclip"/></svg></button>
           <input type="file" id="file-input" accept="*/*" class="hidden">
-          <button type="button" id="btn-record-voice" class="icon-btn" title="Голосовое сообщение">🎤</button>
-          <input type="text" id="message-input" placeholder="Сообщение..." autocomplete="off">
-          <button type="submit" class="btn-send" aria-label="Отправить сообщение">→</button>
+          <button type="button" id="btn-record-voice" class="icon-btn" title="Голосовое сообщение"><svg class="ui-icon i-mic" aria-hidden="true"><use href="#ui-mic"/></svg></button>
+          <input type="text" id="message-input" placeholder="Напишите сообщение…" aria-label="Сообщение" autocomplete="off">
+          <button type="submit" class="btn-send" aria-label="Отправить сообщение"><svg class="ui-icon i-send" aria-hidden="true"><use href="#ui-send"/></svg></button>
         </form>
         <!-- Запись голосового сообщения: появляется во время записи (аудио хранится в
              документе сообщения как base64, как на Android — см. AudioUtils.kt). -->
@@ -336,11 +414,11 @@
           <span id="voice-recording-dot" aria-hidden="true"></span>
           <span id="voice-recording-timer">0:00</span>
           <span id="voice-recording-hint">Идёт запись… отправка — кнопка сообщения или 🎤 ещё раз</span>
-          <button type="button" id="btn-cancel-voice" class="icon-btn" title="Отменить запись">✕</button>
+          <button type="button" id="btn-cancel-voice" class="icon-btn" title="Отменить запись"><svg class="ui-icon i-close" aria-hidden="true"><use href="#ui-close"/></svg></button>
         </div>
         <div id="image-preview" class="hidden">
           <img id="image-preview-img" src="" alt="">
-          <button type="button" id="btn-cancel-image" class="icon-btn">✕</button>
+          <button type="button" id="btn-cancel-image" aria-label="Убрать изображение" class="icon-btn"><svg class="ui-icon i-close" aria-hidden="true"><use href="#ui-close"/></svg></button>
         </div>
         <!-- НОВОЕ (перенос из main): превью не-image файла перед отправкой -->
         <div id="file-preview" class="hidden">
@@ -349,7 +427,7 @@
             <div id="file-preview-name"></div>
             <div id="file-preview-size"></div>
           </div>
-          <button type="button" id="btn-cancel-file" class="icon-btn">✕</button>
+          <button type="button" id="btn-cancel-file" aria-label="Убрать файл" class="icon-btn"><svg class="ui-icon i-close" aria-hidden="true"><use href="#ui-close"/></svg></button>
         </div>
       </div>
     </main>
@@ -414,28 +492,28 @@
     <div id="modal-settings" class="modal hidden">
       <div class="modal-card settings-card">
         <div class="settings-header">
-          <button type="button" class="icon-btn hidden" id="btn-settings-back" title="Назад">←</button>
+          <button type="button" class="icon-btn hidden" id="btn-settings-back" title="Назад"><svg class="ui-icon i-back" aria-hidden="true"><use href="#ui-back"/></svg></button>
           <h3 id="settings-title">Настройки</h3>
-          <button type="button" class="icon-btn" id="btn-close-settings-modal">✕</button>
+          <button type="button" class="icon-btn" id="btn-close-settings-modal" aria-label="Закрыть настройки"><svg class="ui-icon i-close" aria-hidden="true"><use href="#ui-close"/></svg></button>
         </div>
 
         <!-- НОВОЕ (перенос из main): главное меню настроек — разделы открываются
              по одному, список виден только на главном экране настроек. -->
         <div class="settings-nav" id="settings-nav">
           <button type="button" class="settings-nav-item" data-panel="profile">
-            <span class="settings-nav-icon">👤</span><span class="settings-nav-text">Профиль</span><span class="settings-nav-arrow">›</span>
+            <span class="settings-nav-icon"><svg class="ui-icon i-person" aria-hidden="true"><use href="#ui-person"/></svg></span><span class="settings-nav-text">Профиль</span><span class="settings-nav-arrow">›</span>
           </button>
           <button type="button" class="settings-nav-item" data-panel="privacy">
-            <span class="settings-nav-icon">🔒</span><span class="settings-nav-text">Приватность</span><span class="settings-nav-arrow">›</span>
+            <span class="settings-nav-icon"><svg class="ui-icon i-lock" aria-hidden="true"><use href="#ui-lock"/></svg></span><span class="settings-nav-text">Приватность</span><span class="settings-nav-arrow">›</span>
           </button>
           <button type="button" class="settings-nav-item" data-panel="security">
-            <span class="settings-nav-icon">🛡️</span><span class="settings-nav-text">Безопасность</span><span class="settings-nav-arrow">›</span>
+            <span class="settings-nav-icon"><svg class="ui-icon i-shield" aria-hidden="true"><use href="#ui-shield"/></svg></span><span class="settings-nav-text">Безопасность</span><span class="settings-nav-arrow">›</span>
           </button>
           <button type="button" class="settings-nav-item" data-panel="notifications">
-            <span class="settings-nav-icon">🔔</span><span class="settings-nav-text">Уведомления</span><span class="settings-nav-arrow">›</span>
+            <span class="settings-nav-icon"><svg class="ui-icon i-bell" aria-hidden="true"><use href="#ui-bell"/></svg></span><span class="settings-nav-text">Уведомления</span><span class="settings-nav-arrow">›</span>
           </button>
           <button type="button" class="settings-nav-item" data-panel="theme">
-            <span class="settings-nav-icon">🎨</span><span class="settings-nav-text">Тема</span><span class="settings-nav-arrow">›</span>
+            <span class="settings-nav-icon"><svg class="ui-icon" aria-hidden="true"><use href="#ui-sun"/></svg></span><span class="settings-nav-text">Тема</span><span class="settings-nav-arrow">›</span>
           </button>
         </div>
 

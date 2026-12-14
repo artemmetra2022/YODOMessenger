@@ -217,6 +217,7 @@ let isBlocked = false;
 let activeChatId = null;
 let activeChatData = null;
 let chatsCache = new Map(); // chatId -> данные чата
+const pendingNames = new Map();
 let userNamesCache = new Map(); // uid -> displayName (для групп)
 let searchTimer = null;
 
@@ -503,7 +504,7 @@ $("btn-generate-password").addEventListener("click", () => {
   const generated = generateStrongPassword();
   $("reg-password").value = generated;
   $("reg-password").type = "text";
-  $("btn-toggle-reg-password").textContent = "🙈";
+  $("btn-toggle-reg-password").title = "Скрыть пароль";
   renderPasswordStrength(generated);
 });
 
@@ -512,7 +513,7 @@ function wireupPasswordToggle(buttonId, inputId) {
     const input = $(inputId);
     const isHidden = input.type === "password";
     input.type = isHidden ? "text" : "password";
-    $(buttonId).textContent = isHidden ? "🙈" : "👁";
+    $(buttonId).title = isHidden ? "Скрыть пароль" : "Показать пароль";
   });
 }
 wireupPasswordToggle("btn-toggle-login-password", "login-password");
@@ -1220,6 +1221,13 @@ function chatDisplayName(chat) {
   return "Без названия";
 }
 
+// Одинаковый цвет аватара в списке и открытой беседе.
+function avatarColor(id) {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  return String(Math.abs(hash) % 6);
+}
+
 function buildChatListItem(chat) {
   const item = document.createElement("div");
   item.className = "chat-item" + (chat.id === activeChatId ? " selected" : "");
@@ -1240,6 +1248,15 @@ function buildChatListItem(chat) {
       </div>
     </div>`;
 
+  item.querySelector(".chat-avatar").dataset.color = avatarColor(chat.id);
+  item.tabIndex = 0;
+  item.setAttribute("role", "button");
+  item.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      item.click();
+    }
+  });
   item.addEventListener("click", () => openChat(chat.id));
   return item;
 }
@@ -1321,6 +1338,7 @@ function updateChatHeader() {
   const verified = activeChatData && activeChatData.isVerified
     ? ' <span class="verified-badge" title="Официальный">✓</span>' : "";
   $("chat-title").innerHTML = (activeChatData ? esc(chatDisplayName(activeChatData)) : "Чат") + verified;
+  $("chat-header-avatar").dataset.color = avatarColor(activeChatId || "");
   $("chat-header-avatar").textContent = activeChatData ? (chatDisplayName(activeChatData)[0] || "?").toUpperCase() : "?";
 
   // Форма отправки скрыта для не-владельцев/админов канала (read-only лента).
@@ -1350,6 +1368,12 @@ function updateChatHeader() {
     const count = (activeChatData.participantIds || []).length;
     $("chat-subtitle").textContent = count + " подписчиков";
     $("chat-subtitle").classList.remove("online");
+  } else if (activeChatData?.type === "GROUP") {
+    const count = activeChatData.participantIds?.length;
+    const forms = { one: "участник", few: "участника", many: "участников" };
+    $("chat-subtitle").textContent = count
+      ? count + " " + forms[new Intl.PluralRules("ru").select(count)]
+      : "Групповой чат";
   }
 
   updateChannelSubscribeButton();
@@ -1577,7 +1601,27 @@ function buildDeletedBubbleContent(msg) {
 function buildSenderLabel(uid) {
   const div = document.createElement("div");
   div.className = "msg-sender";
-  div.textContent = senderNameFor(uid);
+  if (uid === "support_system") {
+    div.textContent = "Поддержка YODO";
+    return div;
+  }
+  div.textContent = userNamesCache.get(uid) || activeChatData?.participantNames?.[uid] || "Участник";
+  if (uid && !userNamesCache.has(uid)) {
+    // Все видимые сообщения одного автора используют один запрос.
+    if (!pendingNames.has(uid)) {
+      pendingNames.set(uid, getDoc(doc(db, "users", uid))
+        .then(snap => {
+          const name = snap.exists() && snap.data().displayName;
+          if (name) userNamesCache.set(uid, name);
+          return name;
+        })
+        .catch(() => null)
+        .finally(() => pendingNames.delete(uid)));
+    }
+    pendingNames.get(uid).then(name => {
+      if (name) div.textContent = name;
+    });
+  }
   return div;
 }
 
@@ -1895,7 +1939,7 @@ function renderMessage(msg) {
     reactBtn.type = "button";
     reactBtn.className = "msg-action-btn";
     reactBtn.title = "Реакция";
-    reactBtn.textContent = "🙂";
+    reactBtn.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="#ui-smile"/></svg>';
     reactBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       openEmojiPicker(reactBtn, activeChatId, msg);
@@ -1906,7 +1950,7 @@ function renderMessage(msg) {
     replyBtn.type = "button";
     replyBtn.className = "msg-action-btn";
     replyBtn.title = "Ответить";
-    replyBtn.textContent = "↩️";
+    replyBtn.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="#ui-reply"/></svg>';
     replyBtn.addEventListener("click", () => startReply(msg));
     actions.appendChild(replyBtn);
 
@@ -1914,7 +1958,7 @@ function renderMessage(msg) {
     forwardBtn.type = "button";
     forwardBtn.className = "msg-action-btn";
     forwardBtn.title = "Переслать";
-    forwardBtn.textContent = "➡️";
+    forwardBtn.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="#ui-forward"/></svg>';
     // НОВОЕ (перенос из main): файлы не пересылаем (тяжёлые base64-данные).
     forwardBtn.disabled = !!msg.fileBase64;
     if (forwardBtn.disabled) forwardBtn.style.display = "none";
@@ -1925,21 +1969,6 @@ function renderMessage(msg) {
   }
 
   return wrap;
-}
-
-// Имена отправителей для групп/поддержки: подгружаем лениво
-function senderNameFor(uid) {
-  if (uid === "support_system") return "Поддержка YODO";
-  if (userNamesCache.has(uid)) return userNamesCache.get(uid);
-  getDoc(doc(db, "users", uid))
-    .then((snap) => {
-      userNamesCache.set(uid, snap.exists() ? snap.data().displayName || "???" : "???");
-      if (activeChatId) {
-        // перерисовка одного сообщения не критична — при следующем снапшоте подтянется
-      }
-    })
-    .catch(() => {});
-  return "…";
 }
 
 /* ------------------------------------------------------------------ */
@@ -2397,6 +2426,11 @@ window.addEventListener("beforeunload", () => {
 /* ------------------------------------------------------------------ */
 /* Новый чат: поиск пользователей                                       */
 /* ------------------------------------------------------------------ */
+
+$("start-conversation").onclick = () => $("btn-new-chat").click();
+document.querySelectorAll(".quick-nav [data-open]").forEach((button) => {
+  button.onclick = () => $(button.dataset.open).click();
+});
 
 $("btn-new-chat").addEventListener("click", () => {
   $("modal-new-chat").classList.remove("hidden");
@@ -2891,8 +2925,7 @@ function applyAccent(accent) {
 }
 
 function initTheme() {
-  let saved = "dark";
-  try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "dark"; } catch (e) { /* приватный режим и т.п. */ }
+  const saved = document.documentElement.classList.contains("theme-light") ? "light" : "dark";
   applyTheme(saved);
   let savedAccent = "blue";
   try { savedAccent = localStorage.getItem(ACCENT_STORAGE_KEY) || "blue"; } catch (e) { /* приватный режим и т.п. */ }

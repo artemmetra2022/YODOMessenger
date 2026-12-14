@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="YODO">
-  <rect width="64" height="64" rx="14" fill="#17212b"/>
-  <text x="32" y="45" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="800" fill="#4aa3ff">Y</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#515ae9" fill-rule="evenodd" d="M12 1a11 11 0 1 1-5.3 20.64L1 23l1.53-5.62A11 11 0 0 1 12 1ZM6 7l4.6 6.6V18h2.8v-4.4L18 7h-3.3L12 11.2 9.3 7Z"/></svg>

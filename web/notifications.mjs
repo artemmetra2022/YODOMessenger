@@ -108,7 +108,9 @@ export function initNotifications(api) {
     );
     syncMuteSelect("settings-notifications-quiet", prefs.quietUntil);
     const muted = isMuted(prefs.chats[chatId]?.muteUntil || 0);
-    $("btn-chat-notifications").textContent = muted ? "Тихо" : "Звук";
+    const control = $("btn-chat-notifications");
+    (control.querySelector("span") || control).textContent = muted ? "Тихо" : "Звук";
+    control.querySelector("use")?.setAttribute("href", muted ? "#ui-muted" : "#ui-bell");
     $("btn-chat-notifications").setAttribute(
       "aria-label",
       muted

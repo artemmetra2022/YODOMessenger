@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 — Страница не найдена | YODO</title>
   <meta name="robots" content="noindex, follow">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
   <style>
     html, body {
       height: 100%;
@@ -50,20 +50,13 @@
       border: 1px solid #e5e9ee;
     }
 
-    /* Плавающий значок-призрак */
-    .nf-ghost-wrap {
-      width: 108px;
-      height: 108px;
-      margin-bottom: 8px;
-      animation: nf-float 3.2s ease-in-out infinite;
+    .nf-sky {
+      width: 142px;
+      height: 142px;
+      margin-bottom: 20px;
+      border-radius: 50%;
+      background: url(/assets/flight.svg) center 40% / 175% auto no-repeat, url(/assets/dusk.svg) center / cover;
     }
-
-    @keyframes nf-float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-    }
-
-    .nf-ghost-wrap svg { width: 100%; height: 100%; display: block; }
 
     .nf-code {
       font-size: 76px;
@@ -129,27 +122,13 @@
 <body>
   <div class="nf-screen">
     <div class="nf-card">
-      <div class="nf-ghost-wrap">
-        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="ghostGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="var(--accent)"/>
-              <stop offset="100%" stop-color="var(--accent-dark)"/>
-            </linearGradient>
-          </defs>
-          <path d="M60 14c-22 0-38 16.5-38 39v37.5c0 2.6 3 4 4.9 2.2l7.4-6.9 8.6 8c1.6 1.5 4.1 1.5 5.7 0l8.4-7.8 8.4 7.8c1.6 1.5 4.1 1.5 5.7 0l8.6-8 7.4 6.9c1.9 1.8 4.9 0.4 4.9-2.2V53c0-22.5-16-39-38-39z" fill="url(#ghostGrad)"/>
-          <circle cx="46" cy="52" r="6.5" fill="var(--bg-panel)"/>
-          <circle cx="74" cy="52" r="6.5" fill="var(--bg-panel)"/>
-          <path d="M44 72c4.5 5 10 5 16 0" stroke="var(--bg-panel)" stroke-width="4" stroke-linecap="round" fill="none"/>
-        </svg>
-      </div>
-
+      <div class="nf-sky" aria-hidden="true"></div>
       <div class="nf-code">404</div>
       <div class="nf-title">Здесь ничего нет</div>
-      <p class="nf-subtitle">Эта страница не найдена, была перемещена или никогда не существовала. Возможно, ссылка устарела — проверьте адрес или вернитесь в мессенджер.</p>
+      <p class="nf-subtitle">Проверьте адрес страницы или вернитесь в мессенджер.</p>
 
       <div class="nf-actions">
-        <a href="index.html" class="btn-primary">На главную</a>
+        <a href="/" class="btn-primary">На главную</a>
         <button type="button" class="btn-secondary" onclick="history.back()">Назад</button>
       </div>
 
@@ -162,7 +141,7 @@
     (function () {
       try {
         var saved = localStorage.getItem("yodo-theme");
-        if (saved === "light") document.documentElement.classList.add("theme-light");
+        if (saved === "light" || (!saved && !matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("theme-light");
       } catch (e) { /* приватный режим и т.п. */ }
     })();
   </script>

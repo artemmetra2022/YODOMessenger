@@ -439,13 +439,7 @@ html.theme-light #board-status.board-error {
 #web-action-status:empty {
   display: none;
 }
-.web-chat-notification {
-  min-width: 52px;
-  width: 52px !important;
-  font-size: 12px !important;
-  border-radius: 8px !important;
-  flex-shrink: 0;
-}
+
 .web-checkbox {
   display: flex;
   gap: 12px;
@@ -581,8 +575,4 @@ html.theme-light #board-status.board-error {
     padding-left: 10px;
     padding-right: 10px;
   }
-}
-
-.web-chat-notification {
-  height: 44px !important;
 }

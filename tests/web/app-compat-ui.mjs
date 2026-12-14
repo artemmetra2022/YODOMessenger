@@ -24,6 +24,7 @@ const errors = [],
 try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 1000 },
+    colorScheme: "light",
   });
   await page.addInitScript(() => {
     window.__notices = [];
@@ -134,6 +135,12 @@ window.mockFirebase={records,listeners,ping};
   await page.goto(base + "/web/");
   await page.waitForSelector("#screen-app.active");
   await page.waitForTimeout(100);
+  await page.locator("#start-conversation").click();
+  assert.ok(await page.locator("#modal-new-chat").isVisible());
+  await page.locator("#btn-close-modal").click();
+  await page.locator('[data-open="btn-boards"]').click();
+  await page.waitForSelector("#board-modal:not(.hidden)");
+  await page.locator("#board-close").click();
   await page
     .locator(".chat-item")
     .filter({ hasText: "Тестовый чат" })
@@ -188,6 +195,7 @@ window.mockFirebase={records,listeners,ping};
   assert.ok(await page.locator("#shortcut-help").isVisible());
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+,");
+  await page.locator('#settings-nav [data-panel="notifications"]').click();
   await page.waitForSelector("#modal-settings:not(.hidden)");
   await page.locator("label:has(#settings-notifications-toggle)").click();
   await page.locator("#settings-notifications-previews").check();
@@ -273,6 +281,7 @@ window.mockFirebase={records,listeners,ping};
   assert.ok(prefs.chats.other.muteUntil > Date.now());
   await page.keyboard.press("Control+Shift+m");
   await page.keyboard.press("Control+,");
+  await page.locator('#settings-nav [data-panel="notifications"]').click();
   await page.locator("#settings-notifications-quiet").selectOption("3600000");
   await page.locator("#btn-close-settings-modal").click();
   await page.keyboard.press("Control+k");
@@ -281,6 +290,7 @@ window.mockFirebase={records,listeners,ping};
   await incoming("other", "incoming-3", "Тишина");
   assert.equal(await page.evaluate(() => __notices.length), 1);
   await page.keyboard.press("Control+,");
+  await page.locator('#settings-nav [data-panel="notifications"]').click();
   await page.locator("#settings-notifications-quiet").selectOption("off");
   await page.locator("#settings-notifications-previews").uncheck();
   await page.locator("#btn-close-settings-modal").click();
@@ -296,6 +306,7 @@ window.mockFirebase={records,listeners,ping};
   await page.locator("#shortcut-query").fill("Другой");
   await page.keyboard.press("Enter");
   await page.keyboard.press("Control+,");
+  await page.locator('#settings-nav [data-panel="notifications"]').click();
   await page.locator("#settings-notifications-previews").check();
   await page.locator("#btn-close-settings-modal").click();
   await incoming("test", "protected-incoming", "Нельзя раскрывать", {
@@ -347,12 +358,33 @@ window.mockFirebase={records,listeners,ping};
   if (process.env.YODO_CAPTURE_MOBILE)
     await page.screenshot({ path: process.env.YODO_CAPTURE_MOBILE });
   await page.locator("#btn-back").click();
+  await page.locator("#btn-sidebar-menu").click();
   await page.locator("#btn-logout").click();
   await page.evaluate(() => __noticeObjects.at(-1).onclick());
 
   await page.waitForSelector("#screen-login.active");
   assert.ok(await page.locator("#board-modal").isHidden());
   assert.ok(await page.evaluate(() => __noticeObjects.every((x) => x.closed)));
+  // Verify guest navigation after sign-out without contacting a real provider.
+  await page.locator("#welcome-theme").click();
+  assert.equal(await page.evaluate(() => localStorage.getItem("yodo-theme")), "dark");
+  await page.locator("#btn-toggle-login-password").click();
+  assert.equal(await page.locator("#login-password").getAttribute("type"), "text");
+  await page.locator("#btn-toggle-login-password").click();
+  await page.locator("#link-forgot-password").click();
+  await page.locator("#link-back-to-login-from-forgot").click();
+  await page.locator("#link-to-register").click();
+  await page.locator("#btn-generate-password").click();
+  assert.ok(await page.locator("#password-strength-wrap").isVisible());
+  await page.locator("#link-to-login").click();
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 740 });
+    assert.ok(await page.locator(".auth-pane").evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.ok(await page.locator("#btn-show-qr-login").isVisible());
+  }
+  await page.locator("#story-next").click();
+  assert.equal(await page.locator(".story-dots button").nth(1).getAttribute("aria-pressed"), "true");
+  await page.locator("#story-prev").click();
   assert.deepEqual(errors, []);
   assert.equal(alerts.length, 1); // only shared board creation confirmation
   console.log(

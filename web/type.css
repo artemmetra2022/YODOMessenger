@@ -1,0 +1,11 @@
+@font-face {
+  font-family: Manrope;
+  src: url("assets/manrope-400.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url("assets/manrope-700.woff") format("woff");
+  font-weight: 600 900;
+  font-display: swap;
+}
